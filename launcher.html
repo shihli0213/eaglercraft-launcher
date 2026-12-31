@@ -735,6 +735,82 @@
     .mc-logo { font-size: 32px; }
   }
 
+  /* Cloud Save Modal */
+  .cloud-btn {
+    background: #1f3320;
+    border: 1px solid #3f6e33;
+    color: #c8f7be;
+    border-radius: 3px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .cloud-btn:hover { background: #2c4a2d; border-color: var(--accent); color: #fff; }
+  .cloud-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    background: rgba(0, 0, 0, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .cloud-backdrop.open { display: flex; }
+  .cloud-modal {
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    background: #232323;
+    border: 2px solid #444;
+    border-radius: 4px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .cloud-head {
+    background: #1a1a1a;
+    border-bottom: 1px solid #353535;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cloud-head h3 { margin: 0; font-size: 15.5px; color: #fff; }
+  .cloud-close {
+    background: transparent; border: none; color: #aaa; font-size: 20px; cursor: pointer; padding: 2px 6px;
+  }
+  .cloud-close:hover { color: #fff; }
+  .cloud-body { padding: 16px 18px 18px; overflow-y: auto; font-size: 13px; color: #ddd; }
+  .cloud-field { margin-bottom: 10px; }
+  .cloud-field label { display: block; font-size: 11.5px; color: var(--text-dim); margin-bottom: 4px; }
+  .cloud-input {
+    width: 100%; background: #141414; border: 1px solid #3d3d3d; border-radius: 3px;
+    color: #fff; padding: 8px 10px; font-size: 12.5px; outline: none;
+  }
+  .cloud-input:focus { border-color: var(--accent); }
+  .cloud-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .cloud-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .cloud-msg {
+    margin: 10px 0; padding: 8px 10px; border-radius: 3px; font-size: 12px; display: none;
+    background: #1d2d3d; border: 1px solid #35587a; color: #b8dcff;
+  }
+  .cloud-msg.show { display: block; }
+  .cloud-msg.err { background: #3d1d1d; border-color: #7a3535; color: #ffb8b8; }
+  .cloud-msg.ok { background: #1f331b; border-color: #3f6e33; color: #c2f7b4; }
+  .cloud-files { margin-top: 12px; border: 1px solid #343434; border-radius: 3px; background: #1b1b1b; }
+  .cloud-file-row {
+    display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #2c2c2c;
+  }
+  .cloud-file-row:last-child { border-bottom: none; }
+  .cloud-file-info { flex: 1; min-width: 0; }
+  .cloud-file-name { font-size: 12.5px; font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cloud-file-meta { font-size: 11px; color: var(--text-mute); margin-top: 2px; }
+  .cloud-divider { border: none; border-top: 1px solid #333; margin: 14px 0; }
+
 </style>
 </head>
 <body>
@@ -825,6 +901,7 @@
         </div>
       </div>
       <div class="topbar-right">
+        <button class="cloud-btn" id="openCloudBtn" type="button">☁ 雲端存檔</button>
         <span id="totalBadge">離線就緒</span>
       </div>
     </div>
@@ -941,6 +1018,64 @@
   </main>
 </div>
 
+
+<!-- Cloud Save Modal (Google Apps Script + Google Drive) -->
+<div class="cloud-backdrop" id="cloudModal">
+  <div class="cloud-modal">
+    <div class="cloud-head">
+      <h3>☁ 雲端存檔（Google Drive）</h3>
+      <button class="cloud-close" id="cloudCloseBtn" type="button">×</button>
+    </div>
+    <div class="cloud-body">
+      <div class="cloud-field">
+        <label for="cloudUrlInput">Google Apps Script 網頁應用程式網址（結尾 <code>/exec</code>）</label>
+        <div class="cloud-row">
+          <input class="cloud-input" id="cloudUrlInput" type="url" placeholder="https://script.google.com/macros/s/XXXX/exec" style="flex:1" />
+          <button class="btn-sec-sm" id="cloudSaveUrlBtn" type="button">儲存並測試</button>
+        </div>
+      </div>
+      <div class="cloud-msg" id="cloudMsg"></div>
+      <hr class="cloud-divider" />
+
+      <div id="cloudAuthPane">
+        <div style="font-size:12px;color:#ffd98a;background:#3a2f15;border:1px solid #6b5324;border-radius:3px;padding:7px 10px;margin-bottom:10px">
+          🔒 請先登入帳號（或建立新帳號），才能上傳、下載與管理你的雲端存檔。
+        </div>
+        <div class="cloud-tabs">
+          <button class="pill active" id="cloudTabLogin" type="button">登入帳號</button>
+          <button class="pill" id="cloudTabRegister" type="button">建立新帳號</button>
+        </div>
+        <div class="cloud-field">
+          <label for="cloudUserInput">帳號（3～20 位英數字、底線或 -）</label>
+          <input class="cloud-input" id="cloudUserInput" type="text" autocomplete="username" placeholder="輸入玩家帳號" />
+        </div>
+        <div class="cloud-field">
+          <label for="cloudPassInput">密碼（至少 6 字元）</label>
+          <input class="cloud-input" id="cloudPassInput" type="password" autocomplete="current-password" placeholder="輸入密碼" />
+        </div>
+        <button class="btn-play-sm" id="cloudAuthSubmit" type="button" style="width:100%;padding:9px">登入</button>
+      </div>
+
+      <div id="cloudUserPane" style="display:none">
+        <div class="cloud-row" style="justify-content:space-between;margin-bottom:10px">
+          <div>目前登入：<strong id="cloudWho" style="color:#b8f5a6"></strong></div>
+          <div class="cloud-row">
+            <button class="btn-sec-sm" id="cloudRefreshBtn" type="button">重新整理</button>
+            <button class="btn-sec-sm" id="cloudLogoutBtn" type="button">登出</button>
+          </div>
+        </div>
+        <div class="cloud-field">
+          <label for="cloudFileInput">上傳存檔至你的雲端資料夾（單檔上限 20 MB，同名檔案會自動覆蓋更新）</label>
+          <div class="cloud-row">
+            <input class="cloud-input" id="cloudFileInput" type="file" style="flex:1;padding:6px" />
+            <button class="btn-play-sm" id="cloudUploadBtn" type="button">上傳</button>
+          </div>
+        </div>
+        <div class="cloud-files" id="cloudFileList"></div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Fullscreen Inline Game Overlay -->
 <div class="game-overlay" id="gameOverlay">
@@ -1488,6 +1623,214 @@ document.getElementById("btnFullscreenGame").addEventListener("click", () => {
   if (gameFrameEl.requestFullscreen) {
     const p = gameFrameEl.requestFullscreen();
     if (p && p.then) p.then(() => setTimeout(focusGameFrame, 100)).catch(() => {});
+  }
+});
+
+// Cloud Save (Google Apps Script + Google Drive)
+const DEFAULT_CLOUD_URL = "https://script.google.com/macros/s/AKfycbyuYvySizSoUev3IQZFCeJOD_ZjbsR3aw3knBmjmSPtESyjbvUye48VH8kjEObvo7T_/exec";
+const CLOUD_KEY = "eaglercraft_cloud_state_v1";
+const cloudSaved = (() => { try { return JSON.parse(localStorage.getItem(CLOUD_KEY) || "{}"); } catch { return {}; } })();
+const cloudState = {
+  url: cloudSaved.url || DEFAULT_CLOUD_URL,
+  token: cloudSaved.token || "",
+  username: cloudSaved.username || "",
+  mode: "login",
+};
+function saveCloudState() {
+  try { localStorage.setItem(CLOUD_KEY, JSON.stringify({ url: cloudState.url, token: cloudState.token, username: cloudState.username })); } catch {}
+}
+function showCloudMsg(text, kind = "") {
+  const el = document.getElementById("cloudMsg");
+  el.textContent = text;
+  el.className = "cloud-msg show" + (kind ? " " + kind : "");
+}
+async function cloudCall(payload) {
+  if (!cloudState.url || !cloudState.url.endsWith("/exec")) {
+    throw new Error("請先填入並儲存正確的 Apps Script /exec 網址");
+  }
+  const resp = await fetch(cloudState.url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload),
+  });
+  const data = await resp.json();
+  if (!data.ok) {
+    if (data.authError) {
+      cloudState.token = "";
+      cloudState.username = "";
+      saveCloudState();
+      renderCloudPane();
+    }
+    throw new Error(data.error || "操作失敗");
+  }
+  return data;
+}
+function fmtBytes(n) {
+  if (n < 1024) return `${n} B`;
+  if (n < 1048576) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / 1048576).toFixed(2)} MB`;
+}
+function renderCloudPane() {
+  document.getElementById("cloudUrlInput").value = cloudState.url;
+  const loggedIn = !!cloudState.token;
+  document.getElementById("cloudAuthPane").style.display = loggedIn ? "none" : "block";
+  document.getElementById("cloudUserPane").style.display = loggedIn ? "block" : "none";
+  document.getElementById("cloudWho").textContent = cloudState.username;
+  document.getElementById("cloudTabLogin").classList.toggle("active", cloudState.mode === "login");
+  document.getElementById("cloudTabRegister").classList.toggle("active", cloudState.mode === "register");
+  document.getElementById("cloudAuthSubmit").textContent = cloudState.mode === "login" ? "登入" : "建立帳號並登入";
+}
+async function refreshCloudFiles() {
+  const box = document.getElementById("cloudFileList");
+  box.innerHTML = `<div style="padding:14px;text-align:center;color:#999">讀取檔案中...</div>`;
+  try {
+    const res = await cloudCall({ action: "list", token: cloudState.token });
+    if (!res.files.length) {
+      box.innerHTML = `<div style="padding:16px;text-align:center;color:#888">目前雲端資料夾還是空的，先上傳一個存檔試試！</div>`;
+      return;
+    }
+    box.innerHTML = "";
+    for (const f of res.files) {
+      const row = document.createElement("div");
+      row.className = "cloud-file-row";
+      const info = document.createElement("div");
+      info.className = "cloud-file-info";
+      const nm = document.createElement("div");
+      nm.className = "cloud-file-name";
+      nm.textContent = f.name;
+      const meta = document.createElement("div");
+      meta.className = "cloud-file-meta";
+      meta.textContent = `${fmtBytes(f.size)} · ${new Date(f.updatedAt).toLocaleString()}`;
+      info.append(nm, meta);
+
+      const dlBtn = document.createElement("button");
+      dlBtn.type = "button"; dlBtn.className = "btn-sec-sm"; dlBtn.textContent = "下載";
+      dlBtn.addEventListener("click", async () => {
+        try {
+          showCloudMsg(`正在下載 ${f.name}...`);
+          const dl = await cloudCall({ action: "download", token: cloudState.token, fileId: f.id });
+          const bin = atob(dl.base64);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          const blob = new Blob([arr], { type: dl.mimeType || "application/octet-stream" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = dl.name; document.body.appendChild(a); a.click();
+          setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+          showCloudMsg(`已下載：${dl.name}`, "ok");
+        } catch (err) {
+          showCloudMsg(err.message, "err");
+        }
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button"; delBtn.className = "btn-sec-sm"; delBtn.textContent = "刪除";
+      delBtn.style.color = "#ff9f9f";
+      delBtn.addEventListener("click", async () => {
+        if (!confirm(`確定要刪除「${f.name}」嗎？`)) return;
+        try {
+          showCloudMsg(`正在刪除 ${f.name}...`);
+          await cloudCall({ action: "delete", token: cloudState.token, fileId: f.id });
+          showCloudMsg(`已刪除：${f.name}`, "ok");
+          refreshCloudFiles();
+        } catch (err) {
+          showCloudMsg(err.message, "err");
+        }
+      });
+
+      row.append(info, dlBtn, delBtn);
+      box.appendChild(row);
+    }
+  } catch (err) {
+    box.innerHTML = `<div style="padding:14px;text-align:center;color:#ff9f9f">讀取失敗</div>`;
+    showCloudMsg(err.message, "err");
+  }
+}
+
+document.getElementById("openCloudBtn").addEventListener("click", () => {
+  renderCloudPane();
+  document.getElementById("cloudModal").classList.add("open");
+  if (cloudState.token && cloudState.url) refreshCloudFiles();
+});
+document.getElementById("cloudCloseBtn").addEventListener("click", () => {
+  document.getElementById("cloudModal").classList.remove("open");
+});
+document.getElementById("cloudModal").addEventListener("click", (e) => {
+  if (e.target.id === "cloudModal") document.getElementById("cloudModal").classList.remove("open");
+});
+document.getElementById("cloudSaveUrlBtn").addEventListener("click", async () => {
+  cloudState.url = document.getElementById("cloudUrlInput").value.trim();
+  saveCloudState();
+  try {
+    showCloudMsg("測試連線中...");
+    const res = await cloudCall({ action: "ping" });
+    showCloudMsg(res.message || "連線成功！", "ok");
+  } catch (err) {
+    showCloudMsg(err.message, "err");
+  }
+});
+document.getElementById("cloudTabLogin").addEventListener("click", () => { cloudState.mode = "login"; renderCloudPane(); });
+document.getElementById("cloudTabRegister").addEventListener("click", () => { cloudState.mode = "register"; renderCloudPane(); });
+document.getElementById("cloudAuthSubmit").addEventListener("click", async () => {
+  const username = document.getElementById("cloudUserInput").value.trim();
+  const password = document.getElementById("cloudPassInput").value;
+  try {
+    showCloudMsg(cloudState.mode === "login" ? "登入中..." : "建立帳號中...");
+    const res = await cloudCall({ action: cloudState.mode, username, password });
+    cloudState.token = res.token;
+    cloudState.username = res.username;
+    saveCloudState();
+    document.getElementById("cloudPassInput").value = "";
+    showCloudMsg(`歡迎，${res.username}！`, "ok");
+    renderCloudPane();
+    refreshCloudFiles();
+  } catch (err) {
+    showCloudMsg(err.message, "err");
+  }
+});
+document.getElementById("cloudLogoutBtn").addEventListener("click", async () => {
+  try { await cloudCall({ action: "logout", token: cloudState.token }); } catch {}
+  cloudState.token = "";
+  cloudState.username = "";
+  saveCloudState();
+  showCloudMsg("已登出");
+  renderCloudPane();
+});
+document.getElementById("cloudRefreshBtn").addEventListener("click", refreshCloudFiles);
+document.getElementById("cloudUploadBtn").addEventListener("click", async () => {
+  if (!cloudState.token) {
+    showCloudMsg("請先登入帳號後再上傳存檔！", "err");
+    renderCloudPane();
+    return;
+  }
+  const input = document.getElementById("cloudFileInput");
+  const file = input.files && input.files[0];
+  if (!file) { showCloudMsg("請先選擇要上傳的存檔檔案", "err"); return; }
+  if (file.size > 20 * 1024 * 1024) { showCloudMsg("檔案超過 20 MB 上限", "err"); return; }
+  try {
+    showCloudMsg(`正在上傳 ${file.name}（${fmtBytes(file.size)}）...`);
+    const base64 = await new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => {
+        const s = String(fr.result || "");
+        const idx = s.indexOf(",");
+        res(idx >= 0 ? s.slice(idx + 1) : s);
+      };
+      fr.onerror = () => rej(new Error("讀取檔案失敗"));
+      fr.readAsDataURL(file);
+    });
+    await cloudCall({
+      action: "upload",
+      token: cloudState.token,
+      fileName: file.name,
+      mimeType: file.type || "application/octet-stream",
+      base64,
+    });
+    input.value = "";
+    showCloudMsg(`上傳成功：${file.name}`, "ok");
+    refreshCloudFiles();
+  } catch (err) {
+    showCloudMsg(err.message, "err");
   }
 });
 
