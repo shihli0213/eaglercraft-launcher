@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2379553a'/%3E%3Crect width='16' height='5' fill='%235aa13b'/%3E%3Crect x='2' y='5' width='3' height='2' fill='%235aa13b'/%3E%3Crect x='8' y='5' width='4' height='2' fill='%235aa13b'/%3E%3Crect x='13' y='5' width='2' height='3' fill='%235aa13b'/%3E%3C/svg%3E" />
+<title>Eaglercraft Launcher</title>
+<style>
+  :root {
+    --bg-sidebar: #181818;
+    --bg-main: #222222;
+    --bg-topbar: #1e1e1e;
+    --bg-bottom: #262626;
+    --bg-card: #2c2c2c;
+    --bg-card-hover: #353535;
+    --border: #3a3a3a;
+    --border-soft: #2e2e2e;
+    --text: #f3f3f3;
+    --text-dim: #b4b4b4;
+    --text-mute: #808080;
+    --green: #3c8527;
+    --green-hover: #479c2f;
+    --green-active: #2e671d;
+    --green-top: #52a535;
+    --green-bottom: #1e4d12;
+    --accent: #63c74d;
+    --amber: #e2a93b;
+    --blue: #4ea1f3;
+    --purple: #b178f2;
+    --red: #e05d5d;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-main);
+    color: var(--text);
+    font-family: "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    user-select: none;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 244px 1fr;
+    height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .profile-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 16px 14px;
+    border-bottom: 1px solid var(--border-soft);
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .profile-box:hover { background: #222; }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    image-rendering: pixelated;
+    border: 2px solid #0e0e0e;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+    flex-shrink: 0;
+    background: #3b2a1e;
+    border-radius: 3px;
+  }
+
+  .profile-info { min-width: 0; flex: 1; }
+  .profile-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .profile-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .nav-section {
+    padding: 10px 8px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .nav-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-mute);
+    padding: 10px 10px 6px;
+    text-transform: uppercase;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    padding: 9px 11px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    transition: background 0.12s, color 0.12s;
+    position: relative;
+  }
+  .nav-item:hover { background: #262626; color: var(--text); }
+  .nav-item.active {
+    background: #2b2b2b;
+    color: #fff;
+  }
+  .nav-item.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    bottom: 7px;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 0 2px 2px 0;
+  }
+  .nav-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    image-rendering: pixelated;
+  }
+  .nav-text { flex: 1; min-width: 0; }
+  .nav-title { display: block; line-height: 1.2; }
+  .nav-sub { display: block; font-size: 10.5px; color: var(--text-mute); font-weight: 400; margin-top: 2px; }
+  .nav-badge {
+    font-size: 10.5px;
+    background: #2f2f2f;
+    color: var(--text-dim);
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  .sidebar-footer {
+    padding: 12px 14px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 11px;
+    color: var(--text-mute);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .status-line { display: flex; align-items: center; gap: 7px; }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .dot.warn { background: var(--amber); }
+
+  /* Main Area */
+  .main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100vh;
+    background: var(--bg-main);
+    position: relative;
+  }
+
+  .topbar {
+    background: var(--bg-topbar);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 0 28px;
+    height: 62px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .topbar-left { display: flex; flex-direction: column; gap: 2px; padding-bottom: 0; }
+  .edition-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fff;
+    padding-top: 8px;
+  }
+  .tabs { display: flex; gap: 22px; margin-top: 2px; }
+  .tab {
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 0 10px;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.12s;
+  }
+  .tab:hover { color: #fff; }
+  .tab.active { color: #fff; }
+  .tab.active::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 3px;
+    background: var(--accent);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 12px;
+    font-size: 11.5px;
+    color: var(--text-dim);
+  }
+
+
+  /* Views */
+  .view-container {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .view { display: none; height: 100%; }
+  .view.active { display: flex; flex-direction: column; }
+
+  /* Play View */
+  .hero {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: #141a14;
+  }
+  .hero-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero-vignette {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.08) 40%, rgba(0,0,0,0.72) 100%),
+      radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.52) 100%);
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 20px;
+    max-width: 760px;
+  }
+  .mc-logo {
+    font-size: 46px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: #e6e6e6;
+    text-transform: uppercase;
+    text-shadow:
+      0 4px 0 #1f1f1f,
+      0 7px 0 #111111,
+      0 14px 28px rgba(0,0,0,0.65);
+    line-height: 1.05;
+  }
+  .mc-sub {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 4px 14px;
+    background: rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+  }
+  .hero-desc {
+    margin: 18px auto 0;
+    max-width: 520px;
+    font-size: 13.5px;
+    color: #e8e8e8;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+    line-height: 1.6;
+  }
+  .hero-chips {
+    margin-top: 14px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 3px;
+    background: rgba(18,18,18,0.72);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: #f0f0f0;
+  }
+  .chip.green { border-color: rgba(99,199,77,0.6); color: #b8f5a6; }
+  .chip.blue { border-color: rgba(78,161,243,0.6); color: #a7d4ff; }
+  .chip.purple { border-color: rgba(177,120,242,0.6); color: #dfc2ff; }
+  .chip.amber { border-color: rgba(226,169,59,0.6); color: #ffe09e; }
+  .hero-links {
+    margin-top: 12px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .hero-link {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 3px;
+    background: rgba(20, 32, 46, 0.82);
+    border: 1px solid rgba(78, 161, 243, 0.55);
+    color: #b8dcff;
+    text-decoration: none;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .hero-link:hover {
+    background: rgba(38, 66, 94, 0.95);
+    border-color: #7cc0ff;
+    color: #fff;
+  }
+
+  /* Bottom Launch Bar */
+  .launch-bar {
+    height: 78px;
+    background: var(--bg-bottom);
+    border-top: 1px solid var(--border);
+    padding: 0 22px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 20;
+  }
+
+  .selector-wrap { position: relative; justify-self: start; }
+  .selector-btn {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: #1f1f1f;
+    border: 1px solid #3c3c3c;
+    border-radius: 3px;
+    color: #fff;
+    padding: 8px 12px;
+    min-width: 260px;
+    max-width: 340px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .selector-btn:hover { background: #2c2c2c; border-color: #555; }
+  .sel-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 2px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 16px;
+    border: 1px solid rgba(0,0,0,0.45);
+  }
+  .sel-info { min-width: 0; flex: 1; }
+  .sel-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sel-meta { font-size: 11px; color: var(--text-dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sel-caret { color: var(--text-dim); font-size: 11px; margin-left: 4px; }
+
+  /* Dropdown Popup */
+  .picker {
+    position: absolute;
+    left: 0;
+    bottom: 60px;
+    width: 420px;
+    max-height: 440px;
+    background: #1c1c1c;
+    border: 1px solid #444;
+    border-radius: 4px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.75);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 40;
+  }
+  .picker.open { display: flex; }
+  .picker-search {
+    padding: 10px;
+    border-bottom: 1px solid #333;
+    background: #222;
+  }
+  .picker-search input {
+    width: 100%;
+    background: #141414;
+    border: 1px solid #3d3d3d;
+    border-radius: 3px;
+    color: #fff;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .picker-search input:focus { border-color: var(--accent); }
+  .picker-list { overflow-y: auto; padding: 6px; flex: 1; }
+  .picker-group {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-mute);
+    padding: 8px 10px 4px;
+    letter-spacing: 0.06em;
+  }
+  .picker-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    padding: 7px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .picker-row:hover { background: #2d2d2d; }
+  .picker-row.selected { background: #2b3f26; outline: 1px solid rgba(99,199,77,0.45); }
+  .picker-row .p-name { font-size: 12.5px; font-weight: 700; }
+  .picker-row .p-sub { font-size: 11px; color: var(--text-dim); margin-top: 1px; }
+  .picker-row .p-size { margin-left: auto; font-size: 11px; color: var(--text-mute); white-space: nowrap; }
+
+  /* Classic Mojang Play Button */
+  .play-btn-wrap { position: relative; justify-self: center; }
+  .play-btn {
+    min-width: 240px;
+    height: 54px;
+    background: linear-gradient(180deg, #43922d 0%, var(--green) 55%, #347721 100%);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    border: 2px solid #0e1d0a;
+    border-top-color: var(--green-top);
+    border-bottom-color: var(--green-bottom);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.28),
+      inset 0 -4px 0 rgba(0,0,0,0.25),
+      0 6px 18px rgba(0,0,0,0.45);
+    border-radius: 2px;
+    cursor: pointer;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.45);
+    transition: transform 0.08s, filter 0.12s;
+  }
+  .play-btn:hover { filter: brightness(1.1); }
+  .play-btn:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 2px 0 rgba(0,0,0,0.25),
+      0 2px 8px rgba(0,0,0,0.5);
+  }
+
+  .launch-options {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .opt-btn {
+    background: #1f1f1f;
+    border: 1px solid #3c3c3c;
+    color: var(--text-dim);
+    border-radius: 3px;
+    padding: 8px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+    white-space: nowrap;
+  }
+  .opt-btn:hover { background: #2f2f2f; color: #fff; }
+  .opt-btn.active { border-color: var(--accent); color: #b8f5a6; background: #21301d; }
+
+  /* Installations View */
+  .inst-toolbar {
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border-soft);
+    background: #202020;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .inst-search {
+    background: #141414;
+    border: 1px solid #3d3d3d;
+    border-radius: 3px;
+    color: #fff;
+    padding: 8px 12px;
+    font-size: 13px;
+    width: 280px;
+    outline: none;
+  }
+  .inst-search:focus { border-color: var(--accent); }
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    border: 1px solid #3c3c3c;
+    background: #292929;
+    color: var(--text-dim);
+    border-radius: 3px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pill:hover { color: #fff; background: #333; }
+  .pill.active { background: #2b4a22; border-color: var(--accent); color: #d6ffcb; }
+
+  .inst-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 28px 24px;
+  }
+  .inst-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-soft);
+    border-radius: 3px;
+    transition: background 0.1s;
+  }
+  .inst-row:hover { background: var(--bg-card); }
+  .inst-row.current { background: rgba(60, 133, 39, 0.14); }
+  .inst-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    border: 1px solid rgba(0,0,0,0.4);
+  }
+  .inst-info { flex: 1; min-width: 0; }
+  .inst-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .inst-sub { font-size: 11.5px; color: var(--text-dim); margin-top: 3px; }
+  .tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 2px;
+    background: #333;
+    color: #ddd;
+  }
+  .tag.standalone { background: #244720; color: #b5f5a4; }
+  .tag.fast { background: #1e3e5d; color: #a7d5ff; }
+  .tag.wasm { background: #41275e; color: #e2c5ff; }
+  .inst-links {
+    margin-top: 5px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .res-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 2px;
+    background: #1d2d3d;
+    border: 1px solid #35587a;
+    color: #9ed0ff;
+    text-decoration: none;
+    transition: background 0.1s, border-color 0.1s;
+  }
+  .res-link:hover {
+    background: #27415c;
+    border-color: #63aef5;
+    color: #fff;
+  }
+
+  .inst-actions { display: flex; gap: 8px; align-items: center; }
+  .btn-play-sm {
+    background: var(--green);
+    border: 1px solid #16370d;
+    border-top-color: var(--green-top);
+    color: #fff;
+    padding: 7px 16px;
+    border-radius: 2px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-play-sm:hover { background: var(--green-hover); }
+  .btn-sec-sm {
+    background: #2f2f2f;
+    border: 1px solid #444;
+    color: var(--text);
+    padding: 7px 11px;
+    border-radius: 2px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sec-sm:hover { background: #3b3b3b; }
+  .btn-fav {
+    background: transparent;
+    border: none;
+    font-size: 17px;
+    cursor: pointer;
+    color: #555;
+    padding: 4px;
+  }
+  .btn-fav.on { color: #f6c445; }
+
+  /* Notes View */
+  .notes-view {
+    flex: 1;
+    overflow-y: auto;
+    padding: 26px 32px;
+    max-width: 920px;
+  }
+  .note-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+  }
+  .note-card h3 { margin: 0 0 10px; font-size: 16px; color: #fff; }
+  .note-card p, .note-card li { font-size: 13px; color: var(--text-dim); line-height: 1.7; }
+  .note-card a {
+    color: #7cc0ff;
+    text-decoration: none;
+  }
+  .note-card a:hover {
+    color: #b8dcff;
+    text-decoration: underline;
+  }
+  .note-card code {
+    background: #171717;
+    color: #b8f5a6;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+  }
+
+  /* Game Overlay (Inline Iframe Mode) */
+  .game-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #000;
+    display: none;
+    flex-direction: column;
+  }
+  .game-overlay.open { display: flex; }
+  .game-bar {
+    height: 38px;
+    background: #161616;
+    border-bottom: 1px solid #303030;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .game-bar-title { font-size: 12.5px; font-weight: 700; color: #e8e8e8; margin-right: auto; }
+  .game-frame { flex: 1; width: 100%; border: none; background: #000; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: #181818; }
+  ::-webkit-scrollbar-thumb { background: #3f3f3f; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #525252; }
+
+  /* Responsive layout for smaller screens */
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border-soft); max-height: 220px; }
+    .nav-section { display: flex; gap: 4px; overflow-x: auto; overflow-y: hidden; padding: 6px 8px; }
+    .nav-label, .sidebar-footer { display: none; }
+    .nav-item { width: auto; flex-shrink: 0; padding: 7px 10px; }
+    .nav-sub { display: none; }
+    .topbar { padding: 0 14px; height: auto; }
+    .launch-bar { grid-template-columns: 1fr auto; height: auto; padding: 10px 12px; gap: 10px; }
+    .selector-btn { min-width: 0; max-width: 100%; width: 100%; }
+    .play-btn { min-width: 120px; height: 46px; font-size: 16px; }
+    .launch-options { grid-column: 1 / -1; justify-self: stretch; justify-content: flex-end; }
+    .picker { width: min(92vw, 420px); bottom: 58px; }
+    .inst-toolbar, .inst-list { padding-left: 14px; padding-right: 14px; }
+    .inst-search { width: 100%; }
+    .notes-view { padding: 16px 14px; }
+    .mc-logo { font-size: 32px; }
+  }
+
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="profile-box" id="profileBox" title="點擊修改顯示名稱">
+      <svg class="avatar" viewBox="0 0 8 8" xmlns="http://www.w3.org/2000/svg">
+        <rect width="8" height="8" fill="#4b321e"/>
+        <rect x="0" y="0" width="8" height="2" fill="#3a2515"/>
+        <rect x="1" y="2" width="6" height="5" fill="#c99374"/>
+        <rect x="1" y="2" width="1" height="1" fill="#3a2515"/>
+        <rect x="6" y="2" width="1" height="1" fill="#3a2515"/>
+        <rect x="1" y="4" width="1" height="1" fill="#ffffff"/>
+        <rect x="2" y="4" width="1" height="1" fill="#4b3a94"/>
+        <rect x="5" y="4" width="1" height="1" fill="#4b3a94"/>
+        <rect x="6" y="4" width="1" height="1" fill="#ffffff"/>
+        <rect x="3" y="5" width="2" height="1" fill="#9a644c"/>
+        <rect x="2" y="6" width="4" height="1" fill="#6b3e2e"/>
+      </svg>
+      <div class="profile-info">
+        <div class="profile-name" id="playerName">Steve</div>
+        <div class="profile-sub">離線 HTML 啟動器</div>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">版本系列</div>
+      <button class="nav-item active" data-edition="modern">
+        <span class="nav-icon" id="iconModern"></span>
+        <span class="nav-text">
+          <span class="nav-title">Java 版（現代）</span>
+          <span class="nav-sub">26.4 / 26.3 / 26.2 / 1.12 / 1.8</span>
+        </span>
+      </button>
+      <button class="nav-item" data-edition="classic">
+        <span class="nav-icon" id="iconClassic"></span>
+        <span class="nav-text">
+          <span class="nav-title">Java 經典版</span>
+          <span class="nav-sub">1.5.2 / Beta / Alpha / Indev</span>
+        </span>
+      </button>
+      <button class="nav-item" data-edition="modpack">
+        <span class="nav-icon" id="iconModpack"></span>
+        <span class="nav-text">
+          <span class="nav-title">1.6.4 模組包</span>
+          <span class="nav-sub">Ultimate / Tech / Magic 等 21 款</span>
+        </span>
+      </button>
+
+      <div class="nav-label">總覽</div>
+      <button class="nav-item" data-edition="all">
+        <span class="nav-icon">📦</span>
+        <span class="nav-text">
+          <span class="nav-title">全部版本</span>
+          <span class="nav-sub">瀏覽所有已收錄 HTML</span>
+        </span>
+        <span class="nav-badge" id="allCount">0</span>
+      </button>
+      <button class="nav-item" data-edition="favorites">
+        <span class="nav-icon">⭐</span>
+        <span class="nav-text">
+          <span class="nav-title">我的最愛</span>
+          <span class="nav-sub">快速啟動常用版本</span>
+        </span>
+        <span class="nav-badge" id="favCount">0</span>
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="status-line">
+        <span class="dot" id="serverDot"></span>
+        <span id="serverStatus">檢查連線環境中...</span>
+      </div>
+      <div id="storageStats">版本數量載入中...</div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="edition-title" id="editionTitle">EAGLERCRAFT: JAVA 版（現代）</div>
+        <div class="tabs">
+          <button class="tab active" data-tab="play">遊玩</button>
+          <button class="tab" data-tab="installations">安裝檔</button>
+          <button class="tab" data-tab="notes">說明與狀態</button>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="totalBadge">離線就緒</span>
+      </div>
+    </div>
+
+
+    <div class="view-container">
+      <!-- PLAY VIEW -->
+      <section class="view active" id="view-play">
+        <div class="hero">
+          <svg class="hero-art" id="heroArt" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="hero-vignette"></div>
+          <div class="hero-content">
+            <div class="mc-logo" id="heroLogo">EAGLERCRAFT</div>
+            <div class="mc-sub" id="heroSub">JAVA EDITION</div>
+            <div class="hero-desc" id="heroDesc">直接在瀏覽器中離線遊玩完整 HTML 版本。所有資源與存檔皆保留在本機，無需安裝 Java 或額外外掛。</div>
+            <div class="hero-chips" id="heroChips"></div>
+            <div class="hero-links" id="heroLinks"></div>
+          </div>
+        </div>
+
+        <div class="launch-bar">
+          <div class="selector-wrap">
+            <button class="selector-btn" id="selectorBtn" type="button">
+              <div class="sel-icon" id="selIcon"></div>
+              <div class="sel-info">
+                <div class="sel-name" id="selName">載入中...</div>
+                <div class="sel-meta" id="selMeta"></div>
+              </div>
+              <div class="sel-caret">▲</div>
+            </button>
+
+            <div class="picker" id="picker">
+              <div class="picker-search">
+                <input id="pickerInput" type="text" placeholder="搜尋版本（例：1.8.8、26.4、1.12.2、ultimate）..." />
+              </div>
+              <div class="picker-list" id="pickerList"></div>
+            </div>
+          </div>
+
+          <div class="play-btn-wrap">
+            <button class="play-btn" id="playBtn" type="button">遊玩</button>
+          </div>
+
+          <div class="launch-options">
+            <button class="opt-btn active" id="modeInlineBtn" type="button" title="在啟動器視窗內直接開啟遊戲（支援一鍵返回）">內嵌遊玩</button>
+            <button class="opt-btn" id="modeTabBtn" type="button" title="在瀏覽器新分頁開啟遊戲">新分頁</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- INSTALLATIONS VIEW -->
+      <section class="view" id="view-installations">
+        <div class="inst-toolbar">
+          <input class="inst-search" id="instSearch" type="text" placeholder="搜尋版本名稱、代號或標籤..." />
+          <div class="filter-pills" id="filterPills">
+            <button class="pill active" data-filter="all">全部</button>
+            <button class="pill" data-filter="modern">現代版</button>
+            <button class="pill" data-filter="classic">經典版</button>
+            <button class="pill" data-filter="modpack">1.6.4 模組包</button>
+            <button class="pill" data-filter="wasm">WASM</button>
+          </div>
+        </div>
+        <div class="inst-list" id="instList"></div>
+      </section>
+
+      <!-- NOTES VIEW -->
+      <section class="view" id="view-notes">
+        <div class="notes-view">
+          <div class="note-card">
+            <h3>使用方式（免後端・直接打開）</h3>
+            <p>全部 <b>36 個 Java HTML 版本</b>皆已內嵌所有資源為獨立單檔 HTML，<b>免安裝 Python、免裝 Java、免開任何本地伺服器</b>：</p>
+            <ul>
+              <li><strong>電腦直接遊玩</strong>：在 Windows 或 macOS 直接雙擊 <code>launcher.html</code>，或直接雙擊 <code>versions/</code> 裡的任一 <code>.html</code> 檔就能玩。</li>
+              <li><strong>網站託管</strong>：最大單檔為 <code>26.3</code>（約 <b>74.4 MB</b>），低於 GitHub 100 MB 單檔限制，可直接放上 GitHub Pages 等靜態網站。</li>
+            </ul>
+          </div>
+          <div class="note-card">
+            <h3>各版本類型說明</h3>
+            <ul>
+              <li><span class="tag standalone">單檔 HTML</span>：全部 <strong>36 個版本</strong>（含 <code>26.4</code>、<code>26.3</code>、<code>26.2</code>、<code>1.12.2</code> 系列、<code>1.8.8</code> 系列、<code>1.5.2</code>、<code>b1.7.3</code>、<code>b1.3</code>、<code>a1.2.6</code>、<code>indev</code> 與全部 <strong>21 款 1.6.4 模組包</strong>）皆為獨立離線單檔 HTML。</li>
+              <li><span class="tag wasm">WASM-GC</span>：需較新版 Chrome / Edge / Firefox 瀏覽器支援，執行效能最佳。</li>
+            </ul>
+          </div>
+          <div class="note-card">
+            <h3>模組與資源包下載庫</h3>
+            <p>以下為官方與社群資源庫連結，適用支援資源包／模組的版本（<code>26.4</code>、<code>26.3</code>、<code>26.2</code>、<code>1.12.2</code> 系列、<code>1.8.8</code> 系列、<code>1.6.4</code> 模組包、<code>1.5.2</code>）：</p>
+            <ul>
+              <li><strong>官方模組庫（Mods）</strong>：<a href="https://eaglercraft.com/zh/mods" target="_blank" rel="noopener noreferrer">https://eaglercraft.com/zh/mods</a></li>
+              <li><strong>官方資源包／材質包庫（Resource Packs）</strong>：<a href="https://eaglercraft.com/zh/resourcepacks" target="_blank" rel="noopener noreferrer">https://eaglercraft.com/zh/resourcepacks</a></li>
+              <li><strong>官方世界存檔庫（Worlds）</strong>：<a href="https://eaglercraft.com/zh/worlds" target="_blank" rel="noopener noreferrer">https://eaglercraft.com/zh/worlds</a></li>
+              <li><strong>官方模組文件與開發指南</strong>：<a href="https://eaglercraft.com/zh/docs/modding" target="_blank" rel="noopener noreferrer">https://eaglercraft.com/zh/docs/modding</a></li>
+              <li><strong>EaglerForge 官方網站（1.8.8 / 1.12.2 模組載入器）</strong>：<a href="https://eaglerforge.github.io/" target="_blank" rel="noopener noreferrer">https://eaglerforge.github.io/</a></li>
+              <li><strong>EaglerForge GitHub 組織（模組與工具）</strong>：<a href="https://github.com/eaglerforge" target="_blank" rel="noopener noreferrer">https://github.com/eaglerforge</a></li>
+              <li><strong>EaglerForgeInjector（HTML 模組注入器）</strong>：<a href="https://github.com/eaglerforge/EaglerForgeInjector" target="_blank" rel="noopener noreferrer">https://github.com/eaglerforge/EaglerForgeInjector</a></li>
+              <li><strong>1.6.4 模組包來源（Archive.org）</strong>：<a href="https://archive.org/download/eagler-modpack-1.6.4-first-snapshot" target="_blank" rel="noopener noreferrer">https://archive.org/download/eagler-modpack-1.6.4-first-snapshot</a></li>
+              <li><strong>EaglerXServer 多人伺服器外掛</strong>：<a href="https://github.com/lax1dude/eaglerxserver/releases" target="_blank" rel="noopener noreferrer">https://github.com/lax1dude/eaglerxserver/releases</a></li>
+            </ul>
+          </div>
+          <div class="note-card">
+            <h3>存檔隔離提醒</h3>
+            <p>各版本皆保有獨立的資料庫或 <code>localStorage</code> 前綴，不會互相覆蓋存檔。建議固定從同一個位置（同一個資料夾或同一個網址）開啟以保留原本的世界存檔。</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+
+<!-- Fullscreen Inline Game Overlay -->
+<div class="game-overlay" id="gameOverlay">
+  <div class="game-bar">
+    <div class="game-bar-title" id="gameBarTitle">Eaglercraft</div>
+    <button class="btn-sec-sm" id="btnReloadGame" type="button">重新載入</button>
+    <button class="btn-sec-sm" id="btnOpenGameTab" type="button">在新分頁開啟</button>
+    <button class="btn-sec-sm" id="btnFullscreenGame" type="button">全螢幕</button>
+    <button class="btn-play-sm" id="btnCloseGame" type="button">← 返回啟動器</button>
+  </div>
+  <iframe class="game-frame" id="gameFrame" allow="fullscreen; pointer-lock; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
+</div>
+
+<script>
+const BLOCK_ICONS = {
+  grass: `<svg viewBox="0 0 16 16" width="24" height="24" xmlns="http://www.w3.org/2000/svg"><rect width="16" height="16" fill="#79553a"/><rect x="0" y="0" width="16" height="5" fill="#5aa13b"/><rect x="2" y="5" width="3" height="2" fill="#5aa13b"/><rect x="8" y="5" width="4" height="2" fill="#5aa13b"/><rect x="13" y="5" width="2" height="3" fill="#5aa13b"/><rect x="1" y="1" width="2" height="2" fill="#70b94b"/><rect x="6" y="2" width="2" height="1" fill="#70b94b"/><rect x="11" y="1" width="3" height="2" fill="#46832c"/><rect x="3" y="9" width="2" height="2" fill="#63442e"/><rect x="10" y="11" width="3" height="2" fill="#63442e"/></svg>`,
+  classic: `<svg viewBox="0 0 16 16" width="24" height="24" xmlns="http://www.w3.org/2000/svg"><rect width="16" height="16" fill="#8b6343"/><rect x="0" y="0" width="16" height="6" fill="#7ed957"/><rect x="0" y="6" width="4" height="2" fill="#7ed957"/><rect x="7" y="6" width="3" height="2" fill="#7ed957"/><rect x="12" y="6" width="4" height="1" fill="#7ed957"/><rect x="2" y="10" width="3" height="2" fill="#6c4930"/><rect x="11" y="12" width="2" height="2" fill="#6c4930"/></svg>`,
+  modpack: `<svg viewBox="0 0 16 16" width="24" height="24" xmlns="http://www.w3.org/2000/svg"><rect width="16" height="16" fill="#3c2a5e"/><rect x="2" y="2" width="12" height="12" fill="#5d3f96"/><rect x="4" y="4" width="8" height="8" fill="#9c6de6"/><rect x="6" y="6" width="4" height="4" fill="#e5d0ff"/><rect x="1" y="1" width="3" height="3" fill="#281a40"/><rect x="12" y="12" width="3" height="3" fill="#281a40"/></svg>`,
+};
+
+document.getElementById("iconModern").innerHTML = BLOCK_ICONS.grass;
+document.getElementById("iconClassic").innerHTML = BLOCK_ICONS.classic;
+document.getElementById("iconModpack").innerHTML = BLOCK_ICONS.modpack;
+
+const HERO_SVGS = {
+  modern: `
+    <rect width="1200" height="600" fill="#233a59"/>
+    <rect y="0" width="1200" height="210" fill="#39689a"/>
+    <rect y="210" width="1200" height="150" fill="#69a2c9"/>
+    <rect x="140" y="80" width="160" height="34" fill="rgba(255,255,255,0.75)"/>
+    <rect x="180" y="60" width="80" height="24" fill="rgba(255,255,255,0.75)"/>
+    <rect x="820" y="95" width="200" height="36" fill="rgba(255,255,255,0.65)"/>
+    <rect x="870" y="72" width="90" height="26" fill="rgba(255,255,255,0.65)"/>
+    <rect x="940" y="170" width="76" height="76" fill="#fff2a8"/>
+    <rect x="0" y="340" width="1200" height="260" fill="#4f6c38"/>
+    <rect x="0" y="320" width="420" height="40" fill="#5da13c"/>
+    <rect x="300" y="290" width="260" height="50" fill="#68b343"/>
+    <rect x="560" y="330" width="320" height="35" fill="#529134"/>
+    <rect x="840" y="305" width="360" height="55" fill="#60a83e"/>
+    <rect x="0" y="360" width="1200" height="240" fill="#6e4b30"/>
+    <rect x="0" y="360" width="1200" height="18" fill="#4a822f"/>
+    <rect x="120" y="220" width="28" height="100" fill="#5c3d24"/>
+    <rect x="78" y="176" width="112" height="56" fill="#3b7a27"/>
+    <rect x="98" y="148" width="72" height="32" fill="#4e9c35"/>
+    <rect x="1020" y="210" width="28" height="95" fill="#5c3d24"/>
+    <rect x="978" y="164" width="112" height="58" fill="#357022"/>
+    <rect x="998" y="136" width="72" height="32" fill="#4a9532"/>
+    <rect x="0" y="450" width="1200" height="150" fill="#4d4d4d"/>
+    <rect x="160" y="480" width="40" height="40" fill="#3b3b3b"/>
+    <rect x="360" y="465" width="44" height="44" fill="#696969"/>
+    <rect x="760" y="490" width="38" height="38" fill="#3a9fd6"/>
+    <rect x="820" y="510" width="34" height="34" fill="#51c4f0"/>
+    <rect x="520" y="520" width="40" height="40" fill="#3b3b3b"/>`,
+  classic: `
+    <rect width="1200" height="600" fill="#5295e0"/>
+    <rect y="200" width="1200" height="180" fill="#89c4ff"/>
+    <rect x="100" y="80" width="180" height="32" fill="#ffffff" opacity="0.85"/>
+    <rect x="640" y="100" width="220" height="36" fill="#ffffff" opacity="0.8"/>
+    <rect x="0" y="340" width="1200" height="260" fill="#6ad13f"/>
+    <rect x="0" y="310" width="380" height="50" fill="#7be04c"/>
+    <rect x="760" y="305" width="440" height="55" fill="#7be04c"/>
+    <rect x="0" y="380" width="1200" height="220" fill="#8a603b"/>
+    <rect x="0" y="380" width="1200" height="24" fill="#50b82e"/>
+    <rect x="0" y="460" width="1200" height="140" fill="#6f6f6f"/>
+    <rect x="200" y="210" width="30" height="100" fill="#6b4423"/>
+    <rect x="155" y="160" width="120" height="60" fill="#39a823"/>
+    <rect x="920" y="205" width="30" height="100" fill="#6b4423"/>
+    <rect x="875" y="155" width="120" height="60" fill="#39a823"/>`,
+  modpack: `
+    <rect width="1200" height="600" fill="#1a1230"/>
+    <rect y="0" width="1200" height="220" fill="#2c1d52"/>
+    <rect y="220" width="1200" height="150" fill="#4b2f80"/>
+    <rect x="180" y="70" width="14" height="14" fill="#ffe58f"/>
+    <rect x="420" y="110" width="10" height="10" fill="#fff"/>
+    <rect x="780" y="65" width="12" height="12" fill="#b7f7ff"/>
+    <rect x="1020" y="130" width="10" height="10" fill="#fff"/>
+    <rect x="0" y="340" width="1200" height="260" fill="#2b2042"/>
+    <rect x="0" y="320" width="440" height="40" fill="#5e3aa8"/>
+    <rect x="720" y="310" width="480" height="50" fill="#4f3191"/>
+    <rect x="0" y="390" width="1200" height="210" fill="#1e162e"/>
+    <rect x="220" y="210" width="32" height="110" fill="#3a294f"/>
+    <rect x="176" y="156" width="120" height="64" fill="#7c4dff"/>
+    <rect x="900" y="460" width="46" height="46" fill="#ff9f43"/>
+    <rect x="820" y="475" width="42" height="42" fill="#54e3ff"/>
+    <rect x="160" y="480" width="40" height="40" fill="#d980fa"/>`,
+};
+
+const EDITIONS = {
+  modern: {
+    title: "EAGLERCRAFT: JAVA 版（現代）",
+    logo: "EAGLERCRAFT",
+    sub: "JAVA EDITION · MODERN",
+    desc: "包含最新 26.4 / 26.3 / 26.2 以及經典連線主力 1.12.2 / 1.8.8（全部已封裝為單檔離線 HTML，可直接雙擊開啟！）。",
+    hero: "modern",
+  },
+  classic: {
+    title: "EAGLERCRAFT: JAVA 經典版",
+    logo: "EAGLERCRAFT",
+    sub: "CLASSIC & RETRO ARCHIVE",
+    desc: "重溫早期 Minecraft 歷史版本：1.5.2、Beta 1.7.3、Beta 1.3、Alpha 1.2.6 與 Indev，全部已封裝為獨立單檔 HTML。",
+    hero: "classic",
+  },
+  modpack: {
+    title: "EAGLERCRAFT: 1.6.4 模組包",
+    logo: "EAGLERCRAFT",
+    sub: "1.6.4 MODPACK COLLECTION",
+    desc: "完整收錄 7 大主題模組包（Ultimate、Magic、Tech、SkyFactory、Explore、Lite、Vanilla），每款皆提供 JS、WASM-GC 與 WASM Legacy 三種單檔 HTML。",
+    hero: "modpack",
+  },
+  all: {
+    title: "EAGLERCRAFT: 全部版本總覽",
+    logo: "EAGLERCRAFT",
+    sub: "ALL HTML VERSIONS",
+    desc: "瀏覽所有已收錄的離線 HTML 版本，點擊「安裝檔」分頁可搜尋、篩選或收藏常用版本。",
+    hero: "modern",
+  },
+  favorites: {
+    title: "EAGLERCRAFT: 我的最愛",
+    logo: "EAGLERCRAFT",
+    sub: "FAVORITE VERSIONS",
+    desc: "在「安裝檔」分頁點擊星星即可將版本加入最愛，方便快速切換啟動。",
+    hero: "modern",
+  },
+};
+
+const RESOURCE_LINKS = {
+  mods: { label: "模組庫", url: "https://eaglercraft.com/zh/mods" },
+  packs: { label: "資源包", url: "https://eaglercraft.com/zh/resourcepacks" },
+  worlds: { label: "世界存檔", url: "https://eaglercraft.com/zh/worlds" },
+  modding: { label: "模組開發文件", url: "https://eaglercraft.com/zh/docs/modding" },
+  eaglerforge: { label: "EaglerForge", url: "https://eaglerforge.github.io/" },
+  efInjector: { label: "Forge 注入器", url: "https://github.com/eaglerforge/EaglerForgeInjector" },
+  mp164: { label: "1.6.4 模組包來源", url: "https://archive.org/download/eagler-modpack-1.6.4-first-snapshot" },
+  xserver: { label: "EaglerXServer", url: "https://github.com/lax1dude/eaglerxserver/releases" },
+};
+
+const VERSIONS = [
+  // Modern Java
+  { id: "26.4", name: "Eaglercraft 26.4", group: "modern", path: "versions/26.4/eaglercraft-26.4.html", badge: "單檔 HTML", badgeClass: "standalone", icon: "grass", iconBg: "#2e5a22", size: "48.9 MB", note: "最新 26.4（已內嵌資源包，可直接開啟）", res: ["mods", "packs", "worlds", "modding"] },
+  { id: "26.3", name: "Eaglercraft 26.3", group: "modern", path: "versions/26.3/eaglercraft-26.3.html", badge: "單檔 HTML", badgeClass: "standalone", icon: "grass", iconBg: "#316328", size: "74.4 MB", note: "WASM-GC 完整離線單檔版", res: ["mods", "packs", "worlds", "modding"] },
+  { id: "26.2", name: "Eaglercraft 26.2", group: "modern", path: "versions/26.2/eaglercraft-26.2.html", badge: "單檔 HTML", badgeClass: "standalone", icon: "grass", iconBg: "#33682b", size: "73.4 MB", note: "WASM-GC 完整離線單檔版（Zeus）", res: ["mods", "packs", "worlds", "modding"] },
+  { id: "1.12.2", name: "Eaglercraft 1.12.2", group: "modern", path: "versions/1.12.2/eaglercraft-1.12.2.html", badge: "單檔 HTML", badgeClass: "standalone", icon: "grass", iconBg: "#3c7530", size: "40.9 MB", note: "單檔完整離線版（推薦）", res: ["mods", "packs", "worlds", "eaglerforge", "efInjector", "modding", "xserver"] },
+  { id: "1.12.2-wasm", name: "Eaglercraft 1.12.2 (WASM)", group: "modern", path: "versions/1.12.2-wasm/eaglercraft-1.12.2-wasm.html", badge: "WASM", badgeClass: "wasm", icon: "grass", iconBg: "#4a2c70", size: "22.3 MB", note: "1.12.2 WebAssembly 單檔版", wasm: true, res: ["mods", "packs", "worlds", "eaglerforge", "efInjector", "modding", "xserver"] },
+  { id: "1.12.2-fast", name: "Eaglercraft 1.12.2 (EaglerFast)", group: "modern", path: "versions/1.12.2-fast/eaglercraft-1.12.2-fast.html", badge: "單檔 HTML", badgeClass: "standalone", icon: "grass", iconBg: "#1e4b73", size: "22.7 MB", note: "EaglerFast 1.12.2（已內嵌資源包，可直接開啟）", res: ["mods", "packs", "worlds", "eaglerforge", "efInjector", "modding", "xserver"] },
+  { id: "1.8.8", name: "EaglercraftX 1.8.8", group: "modern", path: "versions/1.8.8/eaglercraft-1.8.8.html", badge: "單檔 HTML", badgeClass: "standalone", icon: "grass", iconBg: "#46842d", size: "33.3 MB", note: "單檔完整離線版（推薦）", res: ["mods", "packs", "worlds", "eaglerforge", "efInjector", "modding", "xserver"] },
+  { id: "1.8.8-wasm", name: "EaglercraftX 1.8.8 (WASM)", group: "modern", path: "versions/1.8.8-wasm/eaglercraft-1.8.8-wasm.html", badge: "WASM", badgeClass: "wasm", icon: "grass", iconBg: "#522e7c", size: "16.4 MB", note: "1.8.8 WebAssembly 單檔版", wasm: true, res: ["mods", "packs", "worlds", "eaglerforge", "efInjector", "modding", "xserver"] },
+  { id: "1.8.8-fast", name: "EaglercraftX 1.8.8 (EaglerFast)", group: "modern", path: "versions/1.8.8-fast/eaglercraft-1.8.8-fast.html", badge: "單檔 HTML", badgeClass: "standalone", icon: "grass", iconBg: "#21507a", size: "48.8 MB", note: "EaglerFast 1.8.8（已內嵌資源包，可直接開啟）", res: ["mods", "packs", "worlds", "eaglerforge", "efInjector", "modding", "xserver"] },
+
+  // Classic
+  { id: "1.5.2", name: "Eaglercraft 1.5.2（離線單檔）", group: "classic", path: "versions/1.5.2/eaglercraft-1.5.2.html", badge: "單檔 HTML", badgeClass: "standalone", icon: "classic", iconBg: "#4f8d2c", size: "22.4 MB", note: "sp2.01 經典離線單檔版", res: ["packs", "worlds"] },
+  { id: "1.5.2-web", name: "Eaglercraft 1.5.2（2026-05-10）", group: "classic", path: "versions/1.5.2-web/eaglercraft-1.5.2-web.html", badge: "單檔 HTML", badgeClass: "standalone", icon: "classic", iconBg: "#457e26", size: "22.5 MB", note: "官方 /zh/play 封裝單檔版", res: ["packs", "worlds"] },
+  { id: "b1.7.3", name: "Minecraft Beta 1.7.3", group: "classic", path: "versions/b1.7.3/eaglercraft-b1.7.3.html", badge: "單檔 HTML", badgeClass: "standalone", icon: "classic", iconBg: "#5c9e36", size: "15.5 MB", note: "Beta 黃金時代經典單檔版" },
+  { id: "b1.3", name: "Minecraft Beta 1.3", group: "classic", path: "versions/b1.3/eaglercraft-b1.3.html", badge: "單檔 HTML", badgeClass: "standalone", icon: "classic", iconBg: "#61a53a", size: "4.3 MB", note: "Beta 1.3 懷舊單檔版" },
+  { id: "a1.2.6", name: "Minecraft Alpha 1.2.6", group: "classic", path: "versions/a1.2.6/eaglercraft-a1.2.6.html", badge: "單檔 HTML", badgeClass: "standalone", icon: "classic", iconBg: "#6ab33f", size: "8.2 MB", note: "Alpha 1.2.6 懷舊單檔版" },
+  { id: "indev", name: "Minecraft Indev", group: "classic", path: "versions/indev/eaglercraft-indev.html", badge: "單檔 HTML", badgeClass: "standalone", icon: "classic", iconBg: "#3d8528", size: "1.1 MB", note: "早期開發測試版 Indev" },
+
+];
+
+const MODPACK_LIST = [
+  ["ultimate", "Ultimate", "終極綜合模組包", ["27.5 MB", "16.5 MB", "26.1 MB"]],
+  ["magic", "Magic", "魔法冒險模組包", ["15.2 MB", "9.3 MB", "14.4 MB"]],
+  ["tech", "Tech", "工業科技模組包", ["20.3 MB", "12.7 MB", "19.8 MB"]],
+  ["skyfactory", "SkyFactory", "空島工廠模組包", ["16.7 MB", "10.6 MB", "16.4 MB"]],
+  ["explore", "Explore", "探索地牢模組包", ["23.1 MB", "14.0 MB", "21.9 MB"]],
+  ["lite", "Lite", "輕量流暢模組包", ["15.9 MB", "10.2 MB", "15.6 MB"]],
+  ["vanilla", "Vanilla", "1.6.4 原版基底", ["6.0 MB", "4.5 MB", "6.3 MB"]],
+];
+
+for (const [key, label, desc, sizes] of MODPACK_LIST) {
+  VERSIONS.push(
+    { id: `mp-${key}-wasm`, name: `1.6.4 Modpack ${label} (WASM)`, group: "modpack", path: `versions/modpack-1.6.4/eaglercraft-1.6.4-${key}-wasm.html`, badge: "WASM", badgeClass: "wasm", icon: "modpack", iconBg: "#4c2f80", size: sizes[1], note: `${desc} · WebAssembly-GC 單檔版`, wasm: true, res: ["mp164", "mods", "packs"] },
+    { id: `mp-${key}-js`, name: `1.6.4 Modpack ${label} (JS)`, group: "modpack", path: `versions/modpack-1.6.4/eaglercraft-1.6.4-${key}-js.html`, badge: "單檔 HTML", badgeClass: "standalone", icon: "modpack", iconBg: "#3d2966", size: sizes[0], note: `${desc} · JavaScript 相容單檔版`, res: ["mp164", "mods", "packs"] },
+    { id: `mp-${key}-wasm-legacy`, name: `1.6.4 Modpack ${label} (WASM Legacy)`, group: "modpack", path: `versions/modpack-1.6.4/eaglercraft-1.6.4-${key}-wasm-legacy.html`, badge: "WASM 舊版", badgeClass: "wasm", icon: "modpack", iconBg: "#352652", size: sizes[2], note: `${desc} · Legacy WASM 單檔版`, wasm: true, res: ["mp164", "mods", "packs"] },
+  );
+}
+
+// State
+const STORE_KEY = "eaglercraft_launcher_state_v1";
+const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch { return {}; } })();
+const state = {
+  edition: (saved.edition && saved.edition in EDITIONS) ? saved.edition : "modern",
+  tab: "play",
+  selectedId: VERSIONS.some(v => v.id === saved.selectedId) ? saved.selectedId : "26.4",
+  launchMode: (saved.launchMode === "tab" || saved.launchMode === "inline") ? saved.launchMode : "inline",
+  playerName: (typeof saved.playerName === "string" && saved.playerName.trim()) ? saved.playerName.trim().slice(0, 20) : "Steve",
+  favorites: new Set((Array.isArray(saved.favorites) ? saved.favorites : ["26.4", "1.8.8", "1.12.2"]).filter(id => VERSIONS.some(v => v.id === id))),
+  instFilter: "all",
+  instQuery: "",
+  pickerQuery: "",
+};
+
+function persist() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      edition: state.edition,
+      selectedId: state.selectedId,
+      launchMode: state.launchMode,
+      playerName: state.playerName,
+      favorites: [...state.favorites],
+    }));
+  } catch {}
+}
+
+function getVersion(id) {
+  return VERSIONS.find(v => v.id === id) || VERSIONS[0];
+}
+
+function filteredByEdition(edition) {
+  if (edition === "all") return VERSIONS;
+  if (edition === "favorites") return VERSIONS.filter(v => state.favorites.has(v.id));
+  return VERSIONS.filter(v => v.group === edition);
+}
+
+// Environment status (all 36 Java builds are standalone offline HTML)
+const isHttp = location.protocol === "http:" || location.protocol === "https:";
+const serverStatus = document.getElementById("serverStatus");
+serverStatus.textContent = isHttp ? "網頁模式就緒（免後端）" : "單檔離線模式就緒（免後端）";
+
+document.getElementById("storageStats").textContent = `已收錄 ${VERSIONS.length} 個 HTML 版本`;
+document.getElementById("allCount").textContent = VERSIONS.length;
+document.getElementById("playerName").textContent = state.playerName;
+
+document.getElementById("profileBox").addEventListener("click", () => {
+  const next = prompt("輸入顯示名稱：", state.playerName);
+  if (next && next.trim()) {
+    state.playerName = next.trim().slice(0, 20);
+    document.getElementById("playerName").textContent = state.playerName;
+    persist();
+  }
+});
+
+function renderSidebar() {
+  document.querySelectorAll(".nav-item").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.edition === state.edition);
+  });
+  document.getElementById("favCount").textContent = state.favorites.size;
+}
+
+function renderHeaderAndHero() {
+  const ed = EDITIONS[state.edition] || EDITIONS.modern;
+  document.getElementById("editionTitle").textContent = ed.title;
+  document.getElementById("heroArt").innerHTML = HERO_SVGS[ed.hero] || HERO_SVGS.modern;
+  document.getElementById("heroLogo").textContent = ed.logo;
+  document.getElementById("heroSub").textContent = ed.sub;
+  document.getElementById("heroDesc").textContent = ed.desc;
+
+  const v = getVersion(state.selectedId);
+  const chips = document.getElementById("heroChips");
+  chips.innerHTML = "";
+  const addChip = (text, cls = "") => {
+    const el = document.createElement("span");
+    el.className = `chip ${cls}`;
+    el.textContent = text;
+    chips.appendChild(el);
+  };
+  addChip(`目前選擇：${v.name}`);
+  addChip(v.badge, v.badgeClass === "standalone" ? "green" : v.badgeClass === "fast" ? "blue" : v.badgeClass === "wasm" ? "purple" : "amber");
+  addChip(`檔案約 ${v.size}`);
+
+  const heroLinks = document.getElementById("heroLinks");
+  heroLinks.innerHTML = "";
+  if (v.res && v.res.length) {
+    for (const key of v.res) {
+      const item = RESOURCE_LINKS[key];
+      if (!item) continue;
+      const a = document.createElement("a");
+      a.className = "hero-link";
+      a.href = item.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = `${item.label} ↗`;
+      heroLinks.appendChild(a);
+    }
+  }
+}
+
+function renderSelector() {
+  const v = getVersion(state.selectedId);
+  const selIcon = document.getElementById("selIcon");
+  selIcon.style.background = v.iconBg;
+  selIcon.innerHTML = BLOCK_ICONS[v.icon] || BLOCK_ICONS.grass;
+  document.getElementById("selName").textContent = v.name;
+  document.getElementById("selMeta").textContent = `${v.badge} · ${v.size}`;
+}
+
+function renderPicker() {
+  const list = document.getElementById("pickerList");
+  const q = state.pickerQuery.trim().toLowerCase();
+  const groups = [
+    ["modern", "Java 版（現代）"],
+    ["classic", "Java 經典版"],
+    ["modpack", "1.6.4 模組包"],
+  ];
+  let html = "";
+  for (const [gk, glabel] of groups) {
+    const rows = VERSIONS.filter(v => v.group === gk && (!q || `${v.name} ${v.id} ${v.badge} ${v.note}`.toLowerCase().includes(q)));
+    if (!rows.length) continue;
+    html += `<div class="picker-group">${glabel}</div>`;
+    for (const v of rows) {
+      html += `
+        <button class="picker-row ${v.id === state.selectedId ? "selected" : ""}" data-vid="${v.id}" type="button">
+          <div class="sel-icon" style="width:26px;height:26px;background:${v.iconBg}">${BLOCK_ICONS[v.icon]}</div>
+          <div style="min-width:0">
+            <div class="p-name">${v.name}</div>
+            <div class="p-sub">${v.badge} · ${v.note}</div>
+          </div>
+          <div class="p-size">${v.size}</div>
+        </button>`;
+    }
+  }
+  list.innerHTML = html || `<div style="padding:18px;text-align:center;color:#888;font-size:12.5px">找不到符合的版本</div>`;
+  list.querySelectorAll(".picker-row").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.selectedId = btn.dataset.vid;
+      persist();
+      closePicker();
+      renderSelector();
+      renderHeaderAndHero();
+      renderInstallations();
+    });
+  });
+}
+
+function renderInstallations() {
+  const list = document.getElementById("instList");
+  const q = state.instQuery.trim().toLowerCase();
+  const rows = VERSIONS.filter(v => {
+    if (state.instFilter === "wasm" && !v.wasm) return false;
+    if (state.instFilter !== "all" && state.instFilter !== "wasm" && v.group !== state.instFilter) return false;
+    if (q && !`${v.name} ${v.id} ${v.badge} ${v.note}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (!rows.length) {
+    list.innerHTML = `<div style="padding:40px;text-align:center;color:#888">找不到符合條件的版本。</div>`;
+    return;
+  }
+
+  list.innerHTML = rows.map(v => {
+    const linksHtml = (v.res && v.res.length)
+      ? `<div class="inst-links">${v.res.map(k => {
+          const item = RESOURCE_LINKS[k];
+          return item ? `<a class="res-link" href="${item.url}" target="_blank" rel="noopener noreferrer">${item.label} ↗</a>` : "";
+        }).join("")}</div>`
+      : "";
+    return `
+    <div class="inst-row ${v.id === state.selectedId ? "current" : ""}">
+      <div class="inst-icon" style="background:${v.iconBg}">${BLOCK_ICONS[v.icon]}</div>
+      <div class="inst-info">
+        <div class="inst-name">
+          <span>${v.name}</span>
+          <span class="tag ${v.badgeClass}">${v.badge}</span>
+        </div>
+        <div class="inst-sub">${v.note} · ${v.size} · <code>${v.path}</code></div>
+        ${linksHtml}
+      </div>
+      <div class="inst-actions">
+        <button class="btn-fav ${state.favorites.has(v.id) ? "on" : ""}" data-fav="${v.id}" title="收藏">${state.favorites.has(v.id) ? "★" : "☆"}</button>
+        <button class="btn-sec-sm" data-select="${v.id}" type="button">設為預設</button>
+        <button class="btn-play-sm" data-launch="${v.id}" type="button">遊玩</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  list.querySelectorAll("[data-fav]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.fav;
+      if (state.favorites.has(id)) state.favorites.delete(id);
+      else state.favorites.add(id);
+      persist();
+      renderSidebar();
+      renderInstallations();
+    });
+  });
+  list.querySelectorAll("[data-select]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.selectedId = btn.dataset.select;
+      persist();
+      renderSelector();
+      renderHeaderAndHero();
+      renderInstallations();
+      switchTab("play");
+    });
+  });
+  list.querySelectorAll("[data-launch]").forEach(btn => {
+    btn.addEventListener("click", () => launchVersion(btn.dataset.launch));
+  });
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${tab}`));
+  if (tab === "installations") renderInstallations();
+}
+
+function switchEdition(ed) {
+  state.edition = ed;
+  const list = filteredByEdition(ed);
+  if (list.length && !list.some(v => v.id === state.selectedId)) {
+    state.selectedId = list[0].id;
+  }
+  if (ed === "modern" || ed === "classic" || ed === "modpack") {
+    state.instFilter = ed;
+  } else {
+    state.instFilter = "all";
+  }
+  document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.filter === state.instFilter));
+  persist();
+  renderSidebar();
+  renderHeaderAndHero();
+  renderSelector();
+  if (ed === "all" || ed === "favorites") {
+    switchTab("installations");
+  } else {
+    renderInstallations();
+  }
+}
+
+function openPicker() {
+  renderPicker();
+  document.getElementById("picker").classList.add("open");
+  setTimeout(() => document.getElementById("pickerInput").focus(), 20);
+}
+function closePicker() {
+  document.getElementById("picker").classList.remove("open");
+}
+
+function renderLaunchMode() {
+  document.getElementById("modeInlineBtn").classList.toggle("active", state.launchMode === "inline");
+  document.getElementById("modeTabBtn").classList.toggle("active", state.launchMode === "tab");
+}
+
+let activeLaunchVersion = null;
+function launchVersion(id) {
+  const v = getVersion(id);
+  state.selectedId = v.id;
+  persist();
+  renderSelector();
+  renderHeaderAndHero();
+
+  if (state.launchMode === "tab") {
+    window.open(v.path, "_blank", "noopener,noreferrer");
+    return;
+  }
+  activeLaunchVersion = v;
+  document.getElementById("gameBarTitle").textContent = `${v.name} (${v.badge})`;
+  document.getElementById("gameFrame").src = v.path;
+  document.getElementById("gameOverlay").classList.add("open");
+}
+
+// Event bindings
+document.querySelectorAll(".nav-item").forEach(btn => {
+  btn.addEventListener("click", () => switchEdition(btn.dataset.edition));
+});
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+});
+document.getElementById("selectorBtn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const picker = document.getElementById("picker");
+  if (picker.classList.contains("open")) closePicker();
+  else openPicker();
+});
+document.getElementById("picker").addEventListener("click", (e) => e.stopPropagation());
+document.addEventListener("click", closePicker);
+document.getElementById("pickerInput").addEventListener("input", (e) => {
+  state.pickerQuery = e.target.value;
+  renderPicker();
+});
+document.getElementById("instSearch").addEventListener("input", (e) => {
+  state.instQuery = e.target.value;
+  renderInstallations();
+});
+document.querySelectorAll(".pill").forEach(pill => {
+  pill.addEventListener("click", () => {
+    state.instFilter = pill.dataset.filter;
+    document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.filter === state.instFilter));
+    renderInstallations();
+  });
+});
+document.getElementById("playBtn").addEventListener("click", () => launchVersion(state.selectedId));
+document.getElementById("modeInlineBtn").addEventListener("click", () => {
+  state.launchMode = "inline";
+  persist();
+  renderLaunchMode();
+});
+document.getElementById("modeTabBtn").addEventListener("click", () => {
+  state.launchMode = "tab";
+  persist();
+  renderLaunchMode();
+});
+
+// Game overlay controls
+document.getElementById("btnCloseGame").addEventListener("click", () => {
+  document.getElementById("gameFrame").src = "about:blank";
+  document.getElementById("gameOverlay").classList.remove("open");
+});
+document.getElementById("btnReloadGame").addEventListener("click", () => {
+  if (activeLaunchVersion) document.getElementById("gameFrame").src = activeLaunchVersion.path;
+});
+document.getElementById("btnOpenGameTab").addEventListener("click", () => {
+  if (activeLaunchVersion) window.open(activeLaunchVersion.path, "_blank", "noopener,noreferrer");
+});
+document.getElementById("btnFullscreenGame").addEventListener("click", () => {
+  const frame = document.getElementById("gameFrame");
+  if (frame.requestFullscreen) {
+    const p = frame.requestFullscreen();
+    if (p && p.catch) p.catch(() => {});
+  }
+});
+
+// Init
+renderSidebar();
+renderHeaderAndHero();
+renderSelector();
+renderLaunchMode();
+renderInstallations();
+</script>
+</body>
+</html>
