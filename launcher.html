@@ -1077,6 +1077,26 @@
   </div>
 </div>
 
+<!-- Exit Save Prompt Modal (only shown when logged into Cloud Save) -->
+<div class="cloud-backdrop" id="exitSaveModal">
+  <div class="cloud-modal" style="max-width:440px">
+    <div class="cloud-head">
+      <h3>💾 離開前要儲存到雲端嗎？</h3>
+      <button class="cloud-close" id="exitSaveCancelX" type="button">×</button>
+    </div>
+    <div class="cloud-body">
+      <p style="margin:0 0 10px;line-height:1.6">你目前正在遊玩 <strong id="exitSaveVersion" style="color:#fff"></strong>，是否要將本機世界與設定自動備份到雲端帳號 <strong id="exitSaveUser" style="color:#b8f5a6"></strong>？</p>
+      <div style="font-size:11.5px;color:#9a9a9a;line-height:1.5;margin-bottom:12px">會自動打包此版本的 <code>localStorage</code> 與 <code>IndexedDB</code> 存檔並上傳至 Google Drive（上限 20 MB；自動略過可重新下載的大型資源快取）。</div>
+      <div class="cloud-msg" id="exitSaveMsg"></div>
+      <div class="cloud-row" style="justify-content:flex-end;margin-top:14px">
+        <button class="btn-sec-sm" id="exitSaveKeepBtn" type="button">繼續遊玩</button>
+        <button class="btn-sec-sm" id="exitSaveSkipBtn" type="button">不儲存直接離開</button>
+        <button class="btn-play-sm" id="exitSaveConfirmBtn" type="button">💾 儲存並離開</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Fullscreen Inline Game Overlay -->
 <div class="game-overlay" id="gameOverlay">
   <div class="game-bar">
@@ -1602,13 +1622,28 @@ gameFrameEl.addEventListener("load", () => {
 document.addEventListener("fullscreenchange", () => setTimeout(focusGameFrame, 80));
 document.addEventListener("keydown", () => {
   const overlay = document.getElementById("gameOverlay");
-  if (overlay.classList.contains("open") && document.activeElement !== gameFrameEl) {
+  const exitOpen = document.getElementById("exitSaveModal").classList.contains("open");
+  if (overlay.classList.contains("open") && !exitOpen && document.activeElement !== gameFrameEl) {
     focusGameFrame();
   }
 }, true);
-document.getElementById("btnCloseGame").addEventListener("click", () => {
+function closeGameOverlay() {
   gameFrameEl.src = "about:blank";
   document.getElementById("gameOverlay").classList.remove("open");
+  document.getElementById("exitSaveModal").classList.remove("open");
+}
+document.getElementById("btnCloseGame").addEventListener("click", () => {
+  if (cloudState.token && cloudState.url && activeLaunchVersion) {
+    document.getElementById("exitSaveVersion").textContent = activeLaunchVersion.name;
+    document.getElementById("exitSaveUser").textContent = cloudState.username;
+    const msg = document.getElementById("exitSaveMsg");
+    msg.className = "cloud-msg";
+    msg.textContent = "";
+    document.getElementById("exitSaveConfirmBtn").disabled = false;
+    document.getElementById("exitSaveModal").classList.add("open");
+  } else {
+    closeGameOverlay();
+  }
 });
 document.getElementById("btnReloadGame").addEventListener("click", () => {
   if (activeLaunchVersion) {
@@ -1739,6 +1774,24 @@ async function refreshCloudFiles() {
       });
 
       row.append(info, dlBtn, delBtn);
+      if (f.name.startsWith("eaglercraft-backup-") && f.name.endsWith(".json")) {
+        const resBtn = document.createElement("button");
+        resBtn.type = "button"; resBtn.className = "btn-sec-sm"; resBtn.textContent = "還原";
+        resBtn.style.color = "#b8f5a6";
+        resBtn.addEventListener("click", async () => {
+          if (!confirm(`確定要從「${f.name}」還原本機存檔嗎？這會合併／覆蓋對應的 localStorage 與 IndexedDB。`)) return;
+          try {
+            showCloudMsg(`正在下載並還原 ${f.name}...`);
+            const dl = await cloudCall({ action: "download", token: cloudState.token, fileId: f.id });
+            const jsonText = new TextDecoder().decode(b64ToBytes(dl.base64));
+            await restoreBrowserBackup(JSON.parse(jsonText));
+            showCloudMsg(`已成功還原：${f.name}`, "ok");
+          } catch (err) {
+            showCloudMsg("還原失敗：" + err.message, "err");
+          }
+        });
+        row.insertBefore(resBtn, delBtn);
+      }
       box.appendChild(row);
     }
   } catch (err) {
@@ -1831,6 +1884,179 @@ document.getElementById("cloudUploadBtn").addEventListener("click", async () => 
     refreshCloudFiles();
   } catch (err) {
     showCloudMsg(err.message, "err");
+  }
+});
+
+// Browser save snapshot helpers (localStorage + IndexedDB) for auto-save on exit
+function bytesToB64(bytes) {
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function serializeValue(val) {
+  if (val instanceof ArrayBuffer) return { __eagBin: bytesToB64(new Uint8Array(val)) };
+  if (ArrayBuffer.isView(val)) return { __eagBin: bytesToB64(new Uint8Array(val.buffer, val.byteOffset, val.byteLength)), __eagType: val.constructor.name };
+  if (Array.isArray(val)) return val.map(serializeValue);
+  if (val && typeof val === "object") {
+    const out = {};
+    for (const k of Object.keys(val)) out[k] = serializeValue(val[k]);
+    return out;
+  }
+  return val;
+}
+function deserializeValue(val) {
+  if (val && typeof val === "object" && typeof val.__eagBin === "string") {
+    const bytes = b64ToBytes(val.__eagBin);
+    if (val.__eagType && typeof window[val.__eagType] === "function") return new window[val.__eagType](bytes.buffer);
+    return bytes.buffer;
+  }
+  if (Array.isArray(val)) return val.map(deserializeValue);
+  if (val && typeof val === "object") {
+    const out = {};
+    for (const k of Object.keys(val)) out[k] = deserializeValue(val[k]);
+    return out;
+  }
+  return val;
+}
+function idbDumpDb(name) {
+  return new Promise((resolve) => {
+    const req = indexedDB.open(name);
+    req.onerror = () => resolve(null);
+    req.onsuccess = () => {
+      const db = req.result;
+      const stores = [...db.objectStoreNames];
+      if (!stores.length) { db.close(); return resolve(null); }
+      const out = { version: db.version, stores: {} };
+      let tx;
+      try { tx = db.transaction(stores, "readonly"); } catch { db.close(); return resolve(null); }
+      let pending = stores.length;
+      for (const sname of stores) {
+        const st = tx.objectStore(sname);
+        const sObj = { keyPath: st.keyPath, autoIncrement: st.autoIncrement, entries: [] };
+        const cur = st.openCursor();
+        cur.onerror = () => { out.stores[sname] = sObj; if (--pending === 0) { db.close(); resolve(out); } };
+        cur.onsuccess = () => {
+          const c = cur.result;
+          if (!c) { out.stores[sname] = sObj; if (--pending === 0) { db.close(); resolve(out); } return; }
+          if (!(c.value instanceof Blob)) {
+            sObj.entries.push({ k: sObj.keyPath ? null : serializeValue(c.key), v: serializeValue(c.value) });
+          }
+          c.continue();
+        };
+      }
+    };
+  });
+}
+async function exportBrowserBackup(versionId) {
+  const ls = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k || k === CLOUD_KEY) continue; // 不把登入 token 存進雲端備份
+    ls[k] = localStorage.getItem(k);
+  }
+  const idb = {};
+  if (indexedDB.databases) {
+    const dbs = await indexedDB.databases();
+    for (const info of dbs) {
+      if (!info.name) continue;
+      if (/asset|cache|epk|repo/i.test(info.name)) continue; // 略過可重新取得的大型資源快取
+      const dumped = await idbDumpDb(info.name);
+      if (dumped) idb[info.name] = dumped;
+    }
+  }
+  return JSON.stringify({ format: "eaglercraft-backup-v1", versionId, savedAt: new Date().toISOString(), localStorage: ls, indexedDB: idb });
+}
+async function restoreBrowserBackup(data) {
+  if (!data || data.format !== "eaglercraft-backup-v1") throw new Error("備份檔格式不正確");
+  if (data.localStorage && typeof data.localStorage === "object") {
+    for (const [k, v] of Object.entries(data.localStorage)) {
+      if (k !== CLOUD_KEY && typeof v === "string") try { localStorage.setItem(k, v); } catch {}
+    }
+  }
+  if (data.indexedDB && typeof data.indexedDB === "object") {
+    for (const [dbName, dbMeta] of Object.entries(data.indexedDB)) {
+      await new Promise((resolve) => {
+        const req = indexedDB.open(dbName, dbMeta.version || 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          for (const [sname, sm] of Object.entries(dbMeta.stores || {})) {
+            if (!db.objectStoreNames.contains(sname)) {
+              const opts = {};
+              if (sm.keyPath !== null && sm.keyPath !== undefined) opts.keyPath = sm.keyPath;
+              if (sm.autoIncrement) opts.autoIncrement = true;
+              db.createObjectStore(sname, opts);
+            }
+          }
+        };
+        req.onerror = () => resolve();
+        req.onsuccess = () => {
+          const db = req.result;
+          const snames = Object.keys(dbMeta.stores || {}).filter(n => db.objectStoreNames.contains(n));
+          if (!snames.length) { db.close(); return resolve(); }
+          const tx = db.transaction(snames, "readwrite");
+          for (const sname of snames) {
+            const st = tx.objectStore(sname);
+            for (const entry of (dbMeta.stores[sname].entries || [])) {
+              try {
+                if (st.keyPath !== null && st.keyPath !== undefined) st.put(deserializeValue(entry.v));
+                else st.put(deserializeValue(entry.v), deserializeValue(entry.k));
+              } catch {}
+            }
+          }
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); resolve(); };
+        };
+      });
+    }
+  }
+}
+
+document.getElementById("exitSaveCancelX").addEventListener("click", () => {
+  document.getElementById("exitSaveModal").classList.remove("open");
+  setTimeout(focusGameFrame, 80);
+});
+document.getElementById("exitSaveKeepBtn").addEventListener("click", () => {
+  document.getElementById("exitSaveModal").classList.remove("open");
+  setTimeout(focusGameFrame, 80);
+});
+document.getElementById("exitSaveSkipBtn").addEventListener("click", closeGameOverlay);
+document.getElementById("exitSaveConfirmBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("exitSaveConfirmBtn");
+  const msg = document.getElementById("exitSaveMsg");
+  btn.disabled = true;
+  msg.className = "cloud-msg show";
+  msg.textContent = "正在打包並上傳存檔至 Google Drive...";
+  try {
+    const vid = activeLaunchVersion ? activeLaunchVersion.id : "all";
+    const jsonText = await exportBrowserBackup(vid);
+    const bytes = new TextEncoder().encode(jsonText);
+    if (bytes.length > 20 * 1024 * 1024) {
+      throw new Error(`備份檔超過 20 MB（目前 ${fmtBytes(bytes.length)}），請手動至遊戲內匯出世界後上傳`);
+    }
+    const fileName = `eaglercraft-backup-${vid}.json`;
+    await cloudCall({
+      action: "upload",
+      token: cloudState.token,
+      fileName,
+      mimeType: "application/json",
+      base64: bytesToB64(bytes),
+    });
+    msg.className = "cloud-msg show ok";
+    msg.textContent = `已儲存至雲端（${fileName}，${fmtBytes(bytes.length)}）！`;
+    setTimeout(closeGameOverlay, 600);
+  } catch (err) {
+    msg.className = "cloud-msg show err";
+    msg.textContent = "儲存失敗：" + err.message;
+    btn.disabled = false;
   }
 });
 
