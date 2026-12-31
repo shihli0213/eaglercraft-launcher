@@ -76,107 +76,149 @@
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-explore-js.html",
-    "size_bytes": 24188841,
-    "sidecars": []
+    "size_bytes": 24188936,
+    "sidecars": [
+      "assets/explore-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-explore-wasm-legacy.html",
-    "size_bytes": 22933332,
-    "sidecars": []
+    "size_bytes": 22933427,
+    "sidecars": [
+      "assets/explore-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-explore-wasm.html",
-    "size_bytes": 14695982,
-    "sidecars": []
+    "size_bytes": 14696077,
+    "sidecars": [
+      "assets/explore-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-lite-js.html",
-    "size_bytes": 16630068,
-    "sidecars": []
+    "size_bytes": 16630160,
+    "sidecars": [
+      "assets/lite-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-lite-wasm-legacy.html",
-    "size_bytes": 16400335,
-    "sidecars": []
+    "size_bytes": 16400427,
+    "sidecars": [
+      "assets/lite-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-lite-wasm.html",
-    "size_bytes": 10679221,
-    "sidecars": []
+    "size_bytes": 10679313,
+    "sidecars": [
+      "assets/lite-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-magic-js.html",
-    "size_bytes": 15961219,
-    "sidecars": []
+    "size_bytes": 15961312,
+    "sidecars": [
+      "assets/magic-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-magic-wasm-legacy.html",
-    "size_bytes": 15073638,
-    "sidecars": []
+    "size_bytes": 15073731,
+    "sidecars": [
+      "assets/magic-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-magic-wasm.html",
-    "size_bytes": 9750080,
-    "sidecars": []
+    "size_bytes": 9750173,
+    "sidecars": [
+      "assets/magic-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-skyfactory-js.html",
-    "size_bytes": 17508078,
-    "sidecars": []
+    "size_bytes": 17508176,
+    "sidecars": [
+      "assets/skyfactory-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-skyfactory-wasm-legacy.html",
-    "size_bytes": 17248721,
-    "sidecars": []
+    "size_bytes": 17248819,
+    "sidecars": [
+      "assets/skyfactory-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-skyfactory-wasm.html",
-    "size_bytes": 11146995,
-    "sidecars": []
+    "size_bytes": 11147093,
+    "sidecars": [
+      "assets/skyfactory-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-tech-js.html",
-    "size_bytes": 21252900,
-    "sidecars": []
+    "size_bytes": 21252992,
+    "sidecars": [
+      "assets/tech-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-tech-wasm-legacy.html",
-    "size_bytes": 20722127,
-    "sidecars": []
+    "size_bytes": 20722219,
+    "sidecars": [
+      "assets/tech-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-tech-wasm.html",
-    "size_bytes": 13348597,
-    "sidecars": []
+    "size_bytes": 13348689,
+    "sidecars": [
+      "assets/tech-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-ultimate-js.html",
-    "size_bytes": 28878512,
-    "sidecars": []
+    "size_bytes": 28878608,
+    "sidecars": [
+      "assets/ultimate-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-ultimate-wasm-legacy.html",
-    "size_bytes": 27371675,
-    "sidecars": []
+    "size_bytes": 27371771,
+    "sidecars": [
+      "assets/ultimate-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-ultimate-wasm.html",
-    "size_bytes": 17277473,
-    "sidecars": []
+    "size_bytes": 17277569,
+    "sidecars": [
+      "assets/ultimate-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-vanilla-js.html",
-    "size_bytes": 6285957,
-    "sidecars": []
+    "size_bytes": 6286052,
+    "sidecars": [
+      "assets/vanilla-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-vanilla-wasm-legacy.html",
-    "size_bytes": 6635980,
-    "sidecars": []
+    "size_bytes": 6636075,
+    "sidecars": [
+      "assets/vanilla-assets-1.epk"
+    ]
   },
   {
     "path": "versions/modpack-1.6.4/eaglercraft-1.6.4-vanilla-wasm.html",
-    "size_bytes": 4698686,
-    "sidecars": []
+    "size_bytes": 4698781,
+    "sidecars": [
+      "assets/vanilla-assets-1.epk"
+    ]
   }
 ]

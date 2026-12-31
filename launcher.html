@@ -924,6 +924,14 @@
             </ul>
           </div>
           <div class="note-card">
+            <h3>按鍵沒反應怎麼辦？</h3>
+            <ul>
+              <li>啟動器已自動將鍵盤焦點切入遊戲畫面；若按鍵仍無反應，請先<strong>點一下遊戲畫面中央</strong>。</li>
+              <li>Windows <strong>中文輸入法（注音／新注音）</strong>會攔截 <code>W A S D</code> 移動鍵，遊玩時請按 <code>Shift</code> 切換至<strong>英數模式</strong>。</li>
+              <li>若使用內嵌模式時部分按鍵或滑鼠鎖定受限，可點擊底部右側切換成 <strong>「新分頁」</strong> 模式遊玩。</li>
+            </ul>
+          </div>
+          <div class="note-card">
             <h3>存檔隔離提醒</h3>
             <p>各版本皆保有獨立的資料庫或 <code>localStorage</code> 前綴，不會互相覆蓋存檔。建議固定從同一個位置（同一個資料夾或同一個網址）開啟以保留原本的世界存檔。</p>
           </div>
@@ -943,7 +951,7 @@
     <button class="btn-sec-sm" id="btnFullscreenGame" type="button">全螢幕</button>
     <button class="btn-play-sm" id="btnCloseGame" type="button">← 返回啟動器</button>
   </div>
-  <iframe class="game-frame" id="gameFrame" allow="fullscreen; pointer-lock; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
+  <iframe class="game-frame" id="gameFrame" tabindex="0" allow="fullscreen; pointer-lock; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
 </div>
 
 <script>
@@ -1367,6 +1375,26 @@ function renderLaunchMode() {
 }
 
 let activeLaunchVersion = null;
+function focusGameFrame() {
+  const overlay = document.getElementById("gameOverlay");
+  if (!overlay || !overlay.classList.contains("open")) return;
+  const frame = document.getElementById("gameFrame");
+  try {
+    frame.focus();
+    if (frame.contentWindow) frame.contentWindow.focus();
+    const doc = frame.contentDocument;
+    if (doc) {
+      const target = doc.querySelector("canvas") || doc.body;
+      if (target && typeof target.focus === "function") {
+        if (target.tagName === "CANVAS" && !target.hasAttribute("tabindex")) {
+          target.setAttribute("tabindex", "0");
+        }
+        target.focus({ preventScroll: true });
+      }
+    }
+  } catch {}
+}
+
 function launchVersion(id) {
   const v = getVersion(id);
   state.selectedId = v.id;
@@ -1379,9 +1407,11 @@ function launchVersion(id) {
     return;
   }
   activeLaunchVersion = v;
-  document.getElementById("gameBarTitle").textContent = `${v.name} (${v.badge})`;
-  document.getElementById("gameFrame").src = v.path;
+  document.getElementById("gameBarTitle").textContent = `${v.name} (${v.badge}) — 若按鍵沒反應請點遊戲畫面或切英文輸入法`;
+  const frame = document.getElementById("gameFrame");
+  frame.src = v.path;
   document.getElementById("gameOverlay").classList.add("open");
+  setTimeout(focusGameFrame, 80);
 }
 
 // Event bindings
@@ -1427,21 +1457,37 @@ document.getElementById("modeTabBtn").addEventListener("click", () => {
 });
 
 // Game overlay controls
+const gameFrameEl = document.getElementById("gameFrame");
+gameFrameEl.addEventListener("load", () => {
+  if (gameFrameEl.src && gameFrameEl.src !== "about:blank") {
+    setTimeout(focusGameFrame, 50);
+    setTimeout(focusGameFrame, 400);
+  }
+});
+document.addEventListener("fullscreenchange", () => setTimeout(focusGameFrame, 80));
+document.addEventListener("keydown", () => {
+  const overlay = document.getElementById("gameOverlay");
+  if (overlay.classList.contains("open") && document.activeElement !== gameFrameEl) {
+    focusGameFrame();
+  }
+}, true);
 document.getElementById("btnCloseGame").addEventListener("click", () => {
-  document.getElementById("gameFrame").src = "about:blank";
+  gameFrameEl.src = "about:blank";
   document.getElementById("gameOverlay").classList.remove("open");
 });
 document.getElementById("btnReloadGame").addEventListener("click", () => {
-  if (activeLaunchVersion) document.getElementById("gameFrame").src = activeLaunchVersion.path;
+  if (activeLaunchVersion) {
+    gameFrameEl.src = activeLaunchVersion.path;
+    setTimeout(focusGameFrame, 80);
+  }
 });
 document.getElementById("btnOpenGameTab").addEventListener("click", () => {
   if (activeLaunchVersion) window.open(activeLaunchVersion.path, "_blank", "noopener,noreferrer");
 });
 document.getElementById("btnFullscreenGame").addEventListener("click", () => {
-  const frame = document.getElementById("gameFrame");
-  if (frame.requestFullscreen) {
-    const p = frame.requestFullscreen();
-    if (p && p.catch) p.catch(() => {});
+  if (gameFrameEl.requestFullscreen) {
+    const p = gameFrameEl.requestFullscreen();
+    if (p && p.then) p.then(() => setTimeout(focusGameFrame, 100)).catch(() => {});
   }
 });
 

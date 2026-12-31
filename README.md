@@ -10,7 +10,7 @@
 
 - **現代版（9）**：`26.4`、`26.3`、`26.2`、`1.12.2`、`1.12.2-wasm`、`1.12.2-fast`、`1.8.8`、`1.8.8-wasm`、`1.8.8-fast`
 - **經典版（6）**：`1.5.2`、`1.5.2-web`、`b1.7.3`、`b1.3`、`a1.2.6`、`indev`
-- **1.6.4 模組包（21）**：`ultimate`、`magic`、`tech`、`skyfactory`、`explore`、`lite`、`vanilla` × `js` / `wasm` / `wasm-legacy`
+- **1.6.4 模組包（21）**：`ultimate`、`magic`、`tech`、`skyfactory`、`explore`、`lite`、`vanilla` × `js` / `wasm` / `wasm-legacy`（已預先下載共用 `assets-1.epk` 至 `versions/modpack-1.6.4/assets/`，共 7 檔 150.9 MB；網頁端直接讀取本地檔不依賴外部 CDN，`file://` 雙擊則自動使用官方備援 CDN）
 
 ---
 
